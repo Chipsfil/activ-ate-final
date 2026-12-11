@@ -6,6 +6,15 @@ prototype of the same endpoints; when the two differ, the backend is right.
 
 ---
 
+## Health check
+
+### `GET /health` — public
+`200 { "status": "ok", "database": "ok" }`
+
+`503 { "error": "server_error", "message": "Database unavailable." }` if the database cannot be reached.
+
+---
+
 ## 1. Conventions
 
 | Topic | Rule |
