@@ -26,7 +26,7 @@ Never open port `5432`. The database must accept connections from the backend VM
 ```bash
 sudo apt update
 sudo apt install -y git python3 python3-venv python3-pip tmux
-git clone https://github.com/Chipsfil/activ-ate-avp.git ~/activ-ate
+git clone https://github.com/Chipsfil/activ-ate-final.git ~/activ-ate
 ```
 
 ## 3. Backend VM
@@ -68,6 +68,9 @@ python3 scripts/seed_demo.py     # optional
 ```
 
 The demo data creates the accounts listed in the [README](../README.md#demo-accounts).
+
+> **Warning:** these accounts, including the administrator, have publicly documented passwords. Load the demo data
+> only if the [firewall](#1-firewall) limits access to your own IPs.
 
 Start the API in `tmux`, so it keeps running after you disconnect:
 
