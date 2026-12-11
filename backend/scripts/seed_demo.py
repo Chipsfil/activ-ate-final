@@ -8,7 +8,7 @@ All dates are relative to today, so the dashboard, streaks and community
 leaderboard always look "live". Demo accounts use the @demo.activate email
 domain; running the script again deletes and recreates only those accounts.
 
-Accounts (see backend/README.md):
+Accounts (see README.md):
     admin / admin123     study administrator
     test  / 12345678     empty participant (onboarding done, no network)
     emma, james, olivia, michael, sophie, daniel, ryan / demo1234
