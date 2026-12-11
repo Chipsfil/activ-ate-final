@@ -47,8 +47,8 @@ backend/
 ```
 
 Every route except auth, `/sports` and `/health` uses `@auth_required`: it verifies the JWT, checks that the user
-still exists, blocks participants while the study is paused (423) and blocks `/community/*` and `/feed` without
-Community (403). Admin routes additionally require `role = 'admin'`.
+still exists, blocks participants while the study is paused (423; `/me`, `/me/*` and `/goals/check` stay open) and
+blocks `/community/*` and `/feed` without Community (403). Admin routes additionally require `role = 'admin'`.
 
 ---
 
@@ -172,7 +172,7 @@ recovered, so the existing targets are the historical baseline.
 
 ### 5.1 Suggested targets (`computed_defaults` in `GET /me/targets`)
 - BMR (Mifflin-St Jeor): `10·kg + 6.25·cm − 5·age + s`, with s = +5 (male), −161 (female), −78 (other).
-- kcal = BMR × 1.55, then −400 (lose_weight) or +250 (gain_muscle), rounded to 50.
+- kcal = BMR × 1.55, then −400 (lose_weight) or +250 (gain_muscle; it wins if both goals are selected), rounded to 50.
 - Protein: 1.8 g/kg with gain_muscle, else 1.4 g/kg.
 - Nothing is saved automatically; nutrition targets exist only if the user sets them.
 
@@ -214,7 +214,8 @@ true (new accounts get `app_settings.community_default`). Without Community the 
 **Leaderboard** (`_leaderboard` in `community.py`): for the user and every participant they see it computes
 `value`, `target`, `streak`, `change_pct` (vs. the same days of last week), `active_today` and `goal_reached`.
 It loads the daily values of all visible members with a fixed number of queries (5), independent of the number of
-members and the length of their streaks. `goal_reached`: exercise → minutes this week ≥ weekly target; water →
+members and the length of their streaks. The dashboard uses a lighter version, `dashboard_leaderboard` (exercise
+only, one query). `goal_reached`: exercise → minutes this week ≥ weekly target; water →
 liters this week ≥ daily target × days elapsed.
 
 **Shared data:** exercise minutes, workout sport/duration/date, streaks, water, selected sports. **Never shared:**
@@ -224,8 +225,8 @@ the full name.
 **Cheers:** allowed only if the sender sees the member, `goal_reached` is true and the sender has not cheered that
 member for that habit in the current week.
 
-**Feed and insights** are computed on request from the leaderboard (members who reached a goal); there is no
-stored event log.
+**Feed and insights** are computed on request from the leaderboard (members who reached a goal; the dashboard feed
+uses `dashboard_leaderboard`); there is no stored event log.
 
 ---
 
@@ -241,13 +242,14 @@ stored event log.
 ## 8. AI features
 
 All provider calls go through `get_response()` in `api/ai.py`. Keys live only in `backend/.env`; the provider is
-chosen with `AI_PROVIDER` (see the [README](../README.md#ai-provider)). API usage is billed by the provider.
+chosen with `AI_PROVIDER` (see the [README](../README.md#ai-provider)). Every call is limited to 700 output tokens.
+API usage is billed by the provider.
 
 | Feature | Endpoint | Sent to the AI | Limits |
 | --- | --- | --- | --- |
 | Meal estimate | `POST /meals/estimate` | meal text and meal type (as JSON data) | 30 per user and UTC day, timeout 15 s; result validated and summed in Python |
 | Recommendations | `GET /recommendations/daily\|workout\|nutrition` | goals, sports, weekly target | none, no cache (one request per call), timeout 30 s |
-| Coach chat | `POST /coach/messages` | system prompt, profile (goals, sports, weekly target), recent activity, last 10 messages, question | none, max. 700 output tokens, timeout 30 s |
+| Coach chat | `POST /coach/messages` | system prompt, profile (goals, sports, weekly target, age, height, weight), recent activity, last 10 messages, question | none, timeout 30 s |
 
 - **How the AI gets data:** the AI cannot query the database or call backend functions (no tool calling). For each
   request the backend reads the data, puts it into the prompt as JSON, and sends one request; the AI only returns text.
