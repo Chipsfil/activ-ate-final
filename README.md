@@ -16,7 +16,7 @@ Browser ──▶ frontend/ (static HTML/CSS/JS, port 8080) ──▶ backend/ (
 | [README.md](README.md) | this file: quick start, settings, demo data and accounts |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | how it works: backend and frontend structure, tables, rules, network, AI, security |
 | [docs/API.md](docs/API.md) | every endpoint with request and response JSON, validation and errors |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | demo deployment on two Google Cloud VMs with Cloud SQL |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | demo deployment on two Google Cloud VMs with Cloud SQL or Supabase |
 
 ## Quick start
 
@@ -28,7 +28,7 @@ cd backend
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
-psql "$DATABASE_URL" -f schema.sql
+python -c "import pathlib, psycopg; from config import DATABASE_URL; psycopg.connect(DATABASE_URL, autocommit=True).execute(pathlib.Path('schema.sql').read_text())"   # create the tables
 python scripts/import_sports.py
 python scripts/seed_demo.py        # optional demo data
 python app.py                      # http://127.0.0.1:8000/api/v1/health
