@@ -7,7 +7,7 @@ database; `scripts/` loads the sports catalogue and the demo data.
 python3 -m venv .venv && source .venv/bin/activate    # from this folder
 pip install -r requirements.txt
 cp .env.example .env                                  # set DATABASE_URL, JWT_SECRET, AI key
-psql "$DATABASE_URL" -f schema.sql
+python -c "import pathlib, psycopg; from config import DATABASE_URL; psycopg.connect(DATABASE_URL, autocommit=True).execute(pathlib.Path('schema.sql').read_text())"   # create the tables
 python scripts/import_sports.py
 python app.py                                         # http://127.0.0.1:8000/api/v1/health
 ```
